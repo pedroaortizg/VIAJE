@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mi Flujo — Jun-Ago 2026</title>
+<style>
+  :root {
+    --bg: #0a0c12;
+    --surface: #13161f;
+    --card: #1a1e2e;
+    --border: #252840;
+    --text: #e8eaf2;
+    --muted: #6b7280;
+    --green: #34d399;
+    --green-dim: #064e3b;
+    --red: #f87171;
+    --red-dim: #450a0a;
+    --yellow: #fbbf24;
+    --yellow-dim: #451a03;
+    --blue: #60a5fa;
+    --blue-dim: #1e3a5f;
+    --accent: #818cf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 20px 20px 12px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header .fecha { font-size: 0.75rem; color: var(--muted); }
+
+  /* SALDO HERO */
+  .saldo-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .saldo-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52,211,153,0.15), transparent);
+  }
+  .saldo-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .saldo-amount { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; color: var(--green); }
+  .saldo-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .meta-bar { margin-top: 14px; }
+  .meta-bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+  .bar-bg { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.6s ease; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 8px; padding: 0 16px; margin-bottom: 4px; }
+  .tab {
+    flex: 1; padding: 9px 0; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* CONTENIDO */
+  .content { padding: 0 16px; }
+
+  /* CARDS DE RESUMEN */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .summary-card.green { border-color: var(--green); background: linear-gradient(135deg, var(--green-dim), var(--card)); }
+  .summary-card.red { border-color: var(--red); background: linear-gradient(135deg, var(--red-dim), var(--card)); }
+  .summary-card.yellow { border-color: var(--yellow); background: linear-gradient(135deg, var(--yellow-dim), var(--card)); }
+  .summary-card.blue { border-color: var(--blue); background: linear-gradient(135deg, var(--blue-dim), var(--card)); }
+  .s-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+  .s-value { font-size: 1.1rem; font-weight: 700; }
+  .s-value.green { color: var(--green); }
+  .s-value.red { color: var(--red); }
+  .s-value.yellow { color: var(--yellow); }
+  .s-value.blue { color: var(--blue); }
+
+  /* ALERTA */
+  .alerta {
+    background: linear-gradient(135deg, #2d1a00, var(--card));
+    border: 1px solid var(--yellow);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alerta-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alerta-text { font-size: 0.78rem; color: #fde68a; line-height: 1.5; }
+
+  /* TIMELINE */
+  .section-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 10px; }
+  .timeline-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timeline-item.critico { border-color: var(--yellow); }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .tl-dot.entrada { background: var(--green); }
+  .tl-dot.salida { background: var(--red); }
+  .tl-dot.saldo { background: var(--accent); }
+  .tl-info { flex: 1; min-width: 0; }
+  .tl-fecha { font-size: 0.7rem; color: var(--muted); }
+  .tl-concepto { font-size: 0.85rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-amount { font-size: 0.88rem; font-weight: 700; flex-shrink: 0; }
+  .tl-saldo { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* REGISTRO DE GASTOS */
+  .add-gasto {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .add-gasto h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; }
+  .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .form-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: var(--text);
+    font-size: 0.85rem; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted); }
+  .form-select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: var(--text);
+    font-size: 0.85rem; outline: none; width: 100%;
+  }
+  .btn-add {
+    width: 100%; padding: 12px; border-radius: 10px;
+    background: var(--accent); color: white; border: none;
+    font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-add:active { opacity: 0.8; }
+
+  /* LISTA DE GASTOS */
+  .gasto-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gasto-cat { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .gasto-info { flex: 1; min-width: 0; }
+  .gasto-desc { font-size: 0.85rem; font-weight: 500; }
+  .gasto-fecha { font-size: 0.7rem; color: var(--muted); }
+  .gasto-amount { font-size: 0.9rem; font-weight: 700; color: var(--red); flex-shrink: 0; }
+  .btn-del { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; font-size: 1rem; }
+  .btn-del:active { color: var(--red); }
+
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 0.85rem; }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 8px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; padding: 8px 0 12px;
+    z-index: 100;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
+  .nav-icon { font-size: 1.3rem; }
+  .nav-label { font-size: 0.62rem; color: var(--muted); font-weight: 500; }
+  .nav-item.active .nav-label { color: var(--accent); }
+  .nav-item.active .nav-icon { filter: none; }
+
+  .hidden { display: none !important; }
+
+  /* PROGRESO */
+  .progreso-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; margin-bottom: 12px;
+  }
+  .prog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .prog-title { font-size: 0.9rem; font-weight: 700; }
+  .prog-badge { font-size: 0.72rem; padding: 3px 10px; border-radius: 99px; font-weight: 600; }
+  .prog-badge.ok { background: var(--green-dim); color: var(--green); }
+  .prog-badge.warn { background: var(--yellow-dim); color: var(--yellow); }
+  .prog-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 8px; }
+  .prog-row .label { color: var(--muted); }
+  .prog-row .val { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>Mi Flujo 💰</h1>
+    <span class="fecha" id="fechaHoy"></span>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('resumen')">Resumen</div>
+    <div class="tab" onclick="showTab('gastos')">Gastos</div>
+    <div class="tab" onclick="showTab('plan')">Plan</div>
+  </div>
+</div>
+
+<!-- ===== TAB RESUMEN ===== -->
+<div id="tab-resumen" class="content">
+
+  <div class="saldo-hero">
+    <div class="saldo-label">Saldo disponible hoy</div>
+    <div class="saldo-amount" id="saldoDisponible">$0</div>
+    <div class="saldo-sub" id="saldoSub">Calculando...</div>
+    <div class="meta-bar">
+      <div class="meta-bar-label">
+        <span>Progreso meta $20,000</span>
+        <span id="metaPct">0%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="metaBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="summary-grid">
+      <div class="summary-card green">
+        <div class="s-label">Ingresos al 30 ago</div>
+        <div class="s-value green">$52,083</div>
+      </div>
+      <div class="summary-card red">
+        <div class="s-label">Obligaciones fijas</div>
+        <div class="s-value red">$22,750</div>
+      </div>
+      <div class="summary-card yellow">
+        <div class="s-label">Gastado hoy</div>
+        <div class="s-value yellow" id="gastadoHoy">$0</div>
+      </div>
+      <div class="summary-card blue">
+        <div class="s-label">Gastado total</div>
+        <div class="s-value blue" id="gastadoTotal">$0</div>
+      </div>
+    </div>
+
+    <div class="alerta">
+      <div class="alerta-icon">⚠️</div>
+      <div class="alerta-text"><strong>Período crítico: 12-30 junio.</strong> Tienes ~$462/día de margen discrecional antes de la quincena del 30. Registra cada gasto para no perder el hilo.</div>
+    </div>
+
+    <div class="section-title">Próximos pagos</div>
+
+    <div class="timeline-item critico">
+      <div class="tl-dot salida"></div>
+      <div class="tl-info">
+        <div class="tl-fecha">~18 junio</div>
+        <div class="tl-concepto">Tarjeta de crédito</div>
+      </div>
+      <div>
+        <div class="tl-amount" style="color:var(--red)">−$3,500</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-dot entrada"></div>
+      <div class="tl-info">
+        <div class="tl-fecha">30 junio</div>
+        <div class="tl-concepto">✅ Quincena ingreso</div>
+      </div>
+      <div>
+        <div class="tl-amount" style="color:var(--green)">+$10,400</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-dot salida"></div>
+      <div class="tl-info">
+        <div class="tl-fecha">30 junio</div>
+        <div class="tl-concepto">Tarjetas + Deuda + Seguro</div>
+      </div>
+      <div>
+        <div class="tl-amount" style="color:var(--red)">−$9,700</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="tl-dot entrada"></div>
+      <div class="tl-info">
+        <div class="tl-fecha">15 julio</div>
+        <div class="tl-concepto">✅ Quincena ingreso</div>
+      </div>
+      <div>
+        <div class="tl-amount" style="color:var(--green)">+$10,400</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB GASTOS ===== -->
+<div id="tab-gastos" class="content hidden">
+
+  <div class="add-gasto">
+    <h3>Registrar gasto</h3>
+    <div class="form-row">
+      <input type="number" class="form-input" id="gastoMonto" placeholder="Monto $" inputmode="decimal">
+      <input type="text" class="form-input" id="gastoDesc" placeholder="Descripción">
+    </div>
+    <div class="form-row">
+      <select class="form-select" id="gastoCat">
+        <option value="🍔">🍔 Comida</option>
+        <option value="🚗">🚗 Transporte</option>
+        <option value="🛒">🛒 Super</option>
+        <option value="💊">💊 Salud</option>
+        <option value="🎮">🎮 Ocio</option>
+        <option value="💡">💡 Servicios</option>
+        <option value="👕">👕 Ropa</option>
+        <option value="📦">📦 Otro</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="agregarGasto()">+ Agregar gasto</button>
+  </div>
+
+  <div class="section-title">Gastos registrados</div>
+  <div id="listaGastos">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div>Sin gastos registrados aún.<br>Agrega tu primer gasto arriba.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB PLAN ===== -->
+<div id="tab-plan" class="content hidden">
+
+  <div class="section-title">Flujo proyectado</div>
+
+  <div class="progreso-card">
+    <div class="prog-header">
+      <div class="prog-title">🗓 Junio — Período crítico</div>
+      <div class="prog-badge warn">Cuidado</div>
+    </div>
+    <div class="prog-row"><span class="label">Saldo inicial</span><span class="val" style="color:var(--green)">+$12,083</span></div>
+    <div class="prog-row"><span class="label">Tarjeta ~18 jun</span><span class="val" style="color:var(--red)">−$3,500</span></div>
+    <div class="prog-row"><span class="label">Gastos fijos quincena</span><span class="val" style="color:var(--red)">−$1,650</span></div>
+    <div class="prog-row"><span class="label">Quincena 30 jun</span><span class="val" style="color:var(--green)">+$10,400</span></div>
+    <div class="prog-row"><span class="label">Tarjetas + Deuda + Seguro</span><span class="val" style="color:var(--red)">−$9,700</span></div>
+    <div class="prog-row"><span class="label">Gastos fijos quincena</span><span class="val" style="color:var(--red)">−$1,650</span></div>
+    <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+      <div class="prog-row"><span class="label" style="font-weight:700">Saldo fin junio</span><span class="val" style="color:var(--yellow); font-size:1rem">$7,633</span></div>
+    </div>
+  </div>
+
+  <div class="progreso-card">
+    <div class="prog-header">
+      <div class="prog-title">🗓 Julio</div>
+      <div class="prog-badge ok">Holgado</div>
+    </div>
+    <div class="prog-row"><span class="label">Saldo inicial</span><span class="val" style="color:var(--yellow)">$7,633</span></div>
+    <div class="prog-row"><span class="label">Quincena 15 jul</span><span class="val" style="color:var(--green)">+$10,400</span></div>
+    <div class="prog-row"><span class="label">Gastos fijos</span><span class="val" style="color:var(--red)">−$3,300</span></div>
+    <div class="prog-row"><span class="label">Quincena 30 jul</span><span class="val" style="color:var(--green)">+$10,400</span></div>
+    <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+      <div class="prog-row"><span class="label" style="font-weight:700">Saldo fin julio</span><span class="val" style="color:var(--green); font-size:1rem">$25,133</span></div>
+    </div>
+  </div>
+
+  <div class="progreso-card">
+    <div class="prog-header">
+      <div class="prog-title">🗓 Agosto</div>
+      <div class="prog-badge ok">Meta ✅</div>
+    </div>
+    <div class="prog-row"><span class="label">Saldo inicial</span><span class="val" style="color:var(--green)">$25,133</span></div>
+    <div class="prog-row"><span class="label">Quincena 15 ago</span><span class="val" style="color:var(--green)">+$10,400</span></div>
+    <div class="prog-row"><span class="label">Gastos fijos</span><span class="val" style="color:var(--red)">−$3,300</span></div>
+    <div class="prog-row"><span class="label">Quincena 30 ago</span><span class="val" style="color:var(--green)">+$10,400</span></div>
+    <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+      <div class="prog-row"><span class="label" style="font-weight:700">🎯 Saldo 30 agosto</span><span class="val" style="color:var(--green); font-size:1.1rem">$42,633</span></div>
+      <div class="prog-row"><span class="label">Meta</span><span class="val" style="color:var(--accent)">$20,000</span></div>
+      <div class="prog-row"><span class="label">Margen sobre meta</span><span class="val" style="color:var(--green)">+$22,633</span></div>
+    </div>
+  </div>
+
+  <div style="background:var(--green-dim); border:1px solid var(--green); border-radius:12px; padding:14px; margin-bottom:16px; font-size:0.8rem; color:#a7f3d0; line-height:1.6;">
+    💡 <strong>Nota:</strong> Este flujo no incluye gastos discrecionales. Con ~$5,000/mes de gastos variables, el saldo real al 30 agosto sería ~$22,000-28,000. La meta de $20,000 se cumple en cualquier escenario razonable.
+  </div>
+
+</div>
+
+<script>
+  // ===== ESTADO =====
+  let gastos = JSON.parse(localStorage.getItem('gastos_jun26') || '[]');
+  const SALDO_INICIAL = 12083;
+  const META = 20000;
+
+  // ===== FECHA =====
+  const opciones = { weekday: 'short', day: 'numeric', month: 'short' };
+  document.getElementById('fechaHoy').textContent = new Date().toLocaleDateString('es-MX', opciones);
+
+  // ===== TABS =====
+  function showTab(tab) {
+    ['resumen','gastos','plan'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      document.querySelectorAll('.tab')[['resumen','gastos','plan'].indexOf(t)].classList.remove('active');
+    });
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.tab')[['resumen','gastos','plan'].indexOf(tab)].classList.add('active');
+  }
+
+  // ===== GASTOS =====
+  function agregarGasto() {
+    const monto = parseFloat(document.getElementById('gastoMonto').value);
+    const desc = document.getElementById('gastoDesc').value.trim();
+    const cat = document.getElementById('gastoCat').value;
+
+    if (!monto || monto <= 0 || !desc) {
+      document.getElementById('gastoMonto').style.borderColor = 'var(--red)';
+      setTimeout(() => document.getElementById('gastoMonto').style.borderColor = 'var(--border)', 1500);
+      return;
+    }
+
+    const gasto = {
+      id: Date.now(),
+      monto,
+      desc,
+      cat,
+      fecha: new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })
+    };
+
+    gastos.unshift(gasto);
+    localStorage.setItem('gastos_jun26', JSON.stringify(gastos));
+
+    document.getElementById('gastoMonto').value = '';
+    document.getElementById('gastoDesc').value = '';
+
+    renderGastos();
+    actualizarResumen();
+  }
+
+  function eliminarGasto(id) {
+    gastos = gastos.filter(g => g.id !== id);
+    localStorage.setItem('gastos_jun26', JSON.stringify(gastos));
+    renderGastos();
+    actualizarResumen();
+  }
+
+  function renderGastos() {
+    const lista = document.getElementById('listaGastos');
+    if (gastos.length === 0) {
+      lista.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div>Sin gastos registrados aún.<br>Agrega tu primer gasto arriba.</div></div>`;
+      return;
+    }
+    lista.innerHTML = gastos.map(g => `
+      <div class="gasto-item">
+        <div class="gasto-cat" style="background:var(--surface)">${g.cat}</div>
+        <div class="gasto-info">
+          <div class="gasto-desc">${g.desc}</div>
+          <div class="gasto-fecha">${g.fecha}</div>
+        </div>
+        <div class="gasto-amount">−$${g.monto.toLocaleString('es-MX')}</div>
+        <button class="btn-del" onclick="eliminarGasto(${g.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function actualizarResumen() {
+    const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    const totalHoy = gastos.filter(g => g.fecha === hoy).reduce((s, g) => s + g.monto, 0);
+    const totalTodo = gastos.reduce((s, g) => s + g.monto, 0);
+    const saldoReal = SALDO_INICIAL - totalTodo;
+    const pct = Math.min(100, Math.round((saldoReal / META) * 100));
+
+    document.getElementById('gastadoHoy').textContent = '$' + totalHoy.toLocaleString('es-MX');
+    document.getElementById('gastadoTotal').textContent = '$' + totalTodo.toLocaleString('es-MX');
+    document.getElementById('saldoDisponible').textContent = '$' + Math.max(0, saldoReal).toLocaleString('es-MX');
+    document.getElementById('saldoSub').textContent = `$${totalTodo.toLocaleString('es-MX')} gastados de $${SALDO_INICIAL.toLocaleString('es-MX')} iniciales`;
+    document.getElementById('metaPct').textContent = pct + '%';
+    document.getElementById('metaBar').style.width = pct + '%';
+
+    const saldoEl = document.getElementById('saldoDisponible');
+    if (saldoReal < 3000) saldoEl.style.color = 'var(--red)';
+    else if (saldoReal < 6000) saldoEl.style.color = 'var(--yellow)';
+    else saldoEl.style.color = 'var(--green)';
+  }
+
+  // ===== INIT =====
+  renderGastos();
+  actualizarResumen();
+</script>
+
+</body>
+</html>
